@@ -202,44 +202,60 @@ ConstRowsView BMatrix::select(std::span<const std::size_t> ids) const& {
     return ConstRowsView(*this, ids);
 }
 
+ConstRowsView::Selection::Selection(std::size_t first,
+                                    std::size_t count) noexcept
+    : first(first), count(count) {}
+
+ConstRowsView::Selection::Selection(std::span<const std::size_t> indices)
+    : ids(std::in_place, indices.begin(), indices.end()) {}
+
+std::size_t ConstRowsView::Selection::size() const noexcept {
+    if (ids.has_value()) {
+        return ids->size();
+    }
+    return count;
+}
+
+std::size_t ConstRowsView::Selection::source_index(std::size_t i) const {
+    check_row_index(i, size());
+    if (ids.has_value()) {
+        return (*ids)[i];
+    }
+    return first + i;
+}
+
 ConstRowsView::ConstRowsView(const BMatrix& matrix,
                              std::size_t    first,
                              std::size_t    count) noexcept
-    : matrix_(&matrix), first_(first), count_(count) {}
+    : selection_(first, count), matrix_(&matrix) {}
 
 ConstRowsView::ConstRowsView(const BMatrix&               matrix,
                              std::span<const std::size_t> ids)
-    : ids_(std::in_place, ids.begin(), ids.end()), matrix_(&matrix) {}
+    : selection_(ids), matrix_(&matrix) {}
 
 std::size_t ConstRowsView::nrows() const noexcept {
-    if (ids_.has_value())
-        return ids_->size();
-
-    return count_;
-}
-
-// local to global
-std::size_t ConstRowsView::source_index(std::size_t i) const {
-    check_row_index(i, nrows());
-    if (ids_.has_value()) {
-        return (*ids_)[i];
-    }
-    return first_ + i;
+    return selection_.size();
 }
 
 ConstRowView ConstRowsView::row(std::size_t i) const {
-    return matrix_->row(source_index(i));
+    return matrix_->row(selection_.source_index(i));
+}
+
+std::span<const std::uint64_t> ConstRowsView::window_words() const noexcept {
+    const auto step = words_for(ncols());
+    const auto words = std::span<const std::uint64_t>(matrix_->words_);
+    return words.subspan(selection_.first * step, selection_.count * step);
 }
 
 std::size_t ConstRowsView::weight() const noexcept {
-    auto step = words_for(ncols());
-    auto words = std::span<const std::uint64_t>(matrix_->words_);
-    if (!ids_.has_value()) {
-        return scalar::weight(words.subspan(first_ * step, count_ * step));
+    if (!selection_.ids.has_value()) {
+        return scalar::weight(window_words());
     }
 
+    const auto step = words_for(ncols());
+    const auto words = std::span<const std::uint64_t>(matrix_->words_);
     std::size_t total = 0;
-    for (auto i : *ids_) {
+    for (auto i : *selection_.ids) {
         total += scalar::weight(words.subspan(i * step, step));
     }
     return total;
@@ -247,17 +263,25 @@ std::size_t ConstRowsView::weight() const noexcept {
 
 BMatrix ConstRowsView::materialize() const {
     BMatrix res(nrows(), ncols());
-    auto    step = words_for(ncols());
-    if (step == 0) {
+    if (res.words_.empty()) {
         return res;
     }
 
-    auto input = std::span<const std::uint64_t>(matrix_->words_);
+    if (!selection_.ids.has_value()) {
+        const auto words = window_words();
+        std::copy(words.begin(), words.end(), res.words_.begin());
+        return res;
+    }
+
+    const auto step = words_for(ncols());
+    const auto input = std::span<const std::uint64_t>(matrix_->words_);
     auto output = std::span<std::uint64_t>(res.words_);
-    for (std::size_t i = 0; i < nrows(); ++i) {
-        auto source = input.subspan(source_index(i) * step, step);
+    std::size_t i = 0;
+    for (auto index : *selection_.ids) {
+        const auto source = input.subspan(index * step, step);
         auto target = output.subspan(i * step, step);
         std::copy(source.begin(), source.end(), target.begin());
+        ++i;
     }
     return res;
 }
@@ -266,12 +290,12 @@ RowsView::RowsView(BMatrix& matrix, ConstRowsView read_only) noexcept
     : read_only_(std::move(read_only)), matrix_(&matrix) {}
 
 RowView RowsView::row(std::size_t i) {
-    return matrix_->row(read_only_.source_index(i));
+    return matrix_->row(read_only_.selection_.source_index(i));
 }
 
 void RowsView::xor_rows(std::size_t dst, std::size_t src) {
-    const auto target = read_only_.source_index(dst);
-    const auto source = read_only_.source_index(src);
+    const auto target = read_only_.selection_.source_index(dst);
+    const auto source = read_only_.selection_.source_index(src);
     matrix_->xor_rows(target, source);
 }
 

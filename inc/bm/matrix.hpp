@@ -118,7 +118,6 @@ public:
 
 private:
     friend class ConstRowsView;
-    friend class RowsView;
 
     std::vector<std::uint64_t> words_;
     std::size_t                nrows_;
@@ -139,17 +138,27 @@ private:
     friend class BMatrix;
     friend class RowsView;
 
+    struct Selection {
+        Selection(std::size_t first, std::size_t count) noexcept;
+        explicit Selection(std::span<const std::size_t> indices);
+
+        std::size_t size() const noexcept;
+        std::size_t source_index(std::size_t i) const;
+
+        std::optional<std::vector<std::size_t>> ids;
+        std::size_t                             first = 0;
+        std::size_t                             count = 0;
+    };
+
     ConstRowsView(const BMatrix& matrix,
                   std::size_t    first,
                   std::size_t    count) noexcept;
     ConstRowsView(const BMatrix& matrix, std::span<const std::size_t> ids);
 
-    std::size_t source_index(std::size_t i) const;
+    std::span<const std::uint64_t> window_words() const noexcept;
 
-    std::optional<std::vector<std::size_t>> ids_;
-    const BMatrix*                          matrix_;
-    std::size_t                             first_ = 0;
-    std::size_t                             count_ = 0;
+    Selection      selection_;
+    const BMatrix* matrix_;
 };
 
 class RowsView {
