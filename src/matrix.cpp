@@ -227,4 +227,39 @@ std::size_t ConstRowsView::source_index(std::size_t i) const {
     return first_ + i;
 }
 
+ConstRowView ConstRowsView::row(std::size_t i) const {
+    return matrix_->row(source_index(i));
+}
+
+std::size_t ConstRowsView::weight() const noexcept {
+    auto step = words_for(ncols());
+    auto words = std::span<const std::uint64_t>(matrix_->words_);
+    if (!ids_.has_value()) {
+        return scalar::weight(words.subspan(first_ * step, count_ * step));
+    }
+
+    std::size_t total = 0;
+    for (auto i : *ids_) {
+        total += scalar::weight(words.subspan(i * step, step));
+    }
+    return total;
+}
+
+BMatrix ConstRowsView::materialize() const {
+    BMatrix res(nrows(), ncols());
+    auto    step = words_for(ncols());
+    if (step == 0) {
+        return res;
+    }
+
+    auto input = std::span<const std::uint64_t>(matrix_->words_);
+    auto output = std::span<std::uint64_t>(res.words_);
+    for (std::size_t i = 0; i < nrows(); ++i) {
+        auto source = input.subspan(source_index(i) * step, step);
+        auto target = output.subspan(i * step, step);
+        std::copy(source.begin(), source.end(), target.begin());
+    }
+    return res;
+}
+
 } // namespace bm
