@@ -66,11 +66,6 @@ public:
     ConstRowView view() const& noexcept { return { words_, nbits_ }; }
     ConstRowView view() const&& = delete;
 
-    // maybe NOT?
-    // operator RowView() & noexcept { return view(); }
-    // operator ConstRowView() const& noexcept { return view(); }
-    // operator ConstRowView() const&& = delete;
-
     std::size_t size() const noexcept { return nbits_; }
     bool        get(std::size_t j) const { return view().get(j); }
     void        set(std::size_t j, bool bit) { view().set(j, bit); }
@@ -84,6 +79,34 @@ public:
 private:
     std::vector<std::uint64_t> words_;
     std::size_t                nbits_;
+};
+
+class BMatrix {
+public:
+    BMatrix(std::size_t nrows, std::size_t ncols);
+    static BMatrix identity(std::size_t n);
+
+    BMatrix(const BMatrix&) = default;
+    BMatrix& operator=(const BMatrix&) = default;
+    BMatrix(BMatrix&& other) noexcept;
+    BMatrix& operator=(BMatrix&& other) noexcept;
+
+    std::size_t nrows() const noexcept { return nrows_; }
+    std::size_t ncols() const noexcept { return ncols_; }
+
+    RowView      row(std::size_t i) &;
+    ConstRowView row(std::size_t i) const&;
+    ConstRowView row(std::size_t i) const&& = delete;
+
+    bool        get(std::size_t i, std::size_t j) const;
+    void        set(std::size_t i, std::size_t j, bool bit);
+    void        xor_rows(std::size_t dst, std::size_t src);
+    std::size_t weight() const noexcept;
+
+private:
+    std::vector<std::uint64_t> words_;
+    std::size_t                nrows_;
+    std::size_t                ncols_;
 };
 
 inline std::size_t xor_weight(ConstRowView lhs, ConstRowView rhs) {
