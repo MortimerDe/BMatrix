@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <vector>
 
@@ -9,6 +10,8 @@ namespace bm {
 
 class BMatrix;
 class RowView;
+class ConstRowsView;
+class RowsView;
 
 class ConstRowView {
 public:
@@ -98,15 +101,80 @@ public:
     ConstRowView row(std::size_t i) const&;
     ConstRowView row(std::size_t i) const&& = delete;
 
+    // only ranges
+    RowsView      rows(std::size_t first, std::size_t count) &;
+    ConstRowsView rows(std::size_t first, std::size_t count) const&;
+    ConstRowsView rows(std::size_t first, std::size_t count) const&& = delete;
+
+    // arbitrary selection
+    RowsView      select(std::span<const std::size_t> ids) &;
+    ConstRowsView select(std::span<const std::size_t> ids) const&;
+    ConstRowsView select(std::span<const std::size_t> ids) const&& = delete;
+
     bool        get(std::size_t i, std::size_t j) const;
     void        set(std::size_t i, std::size_t j, bool bit);
     void        xor_rows(std::size_t dst, std::size_t src);
     std::size_t weight() const noexcept;
 
 private:
+    friend class ConstRowsView;
+    friend class RowsView;
+
     std::vector<std::uint64_t> words_;
     std::size_t                nrows_;
     std::size_t                ncols_;
+};
+
+class ConstRowsView {
+public:
+    std::size_t nrows() const noexcept;
+    std::size_t ncols() const noexcept { return matrix_->ncols(); }
+
+    ConstRowView row(std::size_t i) const;
+    bool get(std::size_t i, std::size_t j) const { return row(i).get(j); }
+    std::size_t weight() const noexcept;
+    BMatrix     materialize() const;
+
+private:
+    friend class BMatrix;
+    friend class RowsView;
+
+    ConstRowsView(const BMatrix& matrix,
+                  std::size_t    first,
+                  std::size_t    count) noexcept;
+    ConstRowsView(const BMatrix& matrix, std::span<const std::size_t> ids);
+
+    std::size_t source_index(std::size_t i) const;
+
+    std::optional<std::vector<std::size_t>> ids_;
+    const BMatrix*                          matrix_;
+    std::size_t                             first_ = 0;
+    std::size_t                             count_ = 0;
+};
+
+class RowsView {
+public:
+    std::size_t nrows() const noexcept { return read_only_.nrows(); }
+    std::size_t ncols() const noexcept { return read_only_.ncols(); }
+
+    RowView      row(std::size_t i);
+    ConstRowView row(std::size_t i) const { return read_only_.row(i); }
+    bool         get(std::size_t i, std::size_t j) const {
+        return read_only_.get(i, j);
+    }
+    void set(std::size_t i, std::size_t j, bool bit) { row(i).set(j, bit); }
+    void xor_rows(std::size_t dst, std::size_t src);
+
+    std::size_t weight() const noexcept { return read_only_.weight(); }
+    BMatrix     materialize() const { return read_only_.materialize(); }
+
+private:
+    friend class BMatrix;
+
+    RowsView(BMatrix& matrix, ConstRowsView read_only) noexcept;
+
+    ConstRowsView read_only_;
+    BMatrix*      matrix_;
 };
 
 inline std::size_t xor_weight(ConstRowView lhs, ConstRowView rhs) {
