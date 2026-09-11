@@ -1,0 +1,11 @@
+[
+{
+  "directory": "/home/morta/research/bmatrix",
+  "arguments": ["/usr/sbin/g++", "-c", "-m64", "-g", "-Wall", "-Wextra", "-O0", "-std=c++23", "-Iinc", "-o", "build/.objs/bm/linux/x86_64/debug/src/scalar.cpp.o", "src/scalar.cpp"],
+  "file": "src/scalar.cpp"
+},
+{
+  "directory": "/home/morta/research/bmatrix",
+  "arguments": ["/usr/sbin/g++", "-c", "-m64", "-g", "-Wall", "-Wextra", "-O0", "-std=c++23", "-Isrc", "-Iinc", "-o", "build/.objs/bm_tests/linux/x86_64/debug/tests/scalar.cpp.o", "tests/scalar.cpp"],
+  "file": "tests/scalar.cpp"
+}]
