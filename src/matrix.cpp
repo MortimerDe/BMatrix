@@ -2,6 +2,7 @@
 #include "bm/scalar.hpp"
 
 #include <bit>
+#include <limits>
 #include <stdexcept>
 #include <utility>
 
@@ -12,6 +13,20 @@ constexpr std::size_t word_bits = 64;
 
 std::size_t words_for(std::size_t nbits) noexcept {
     return nbits / word_bits + (nbits % word_bits != 0);
+}
+
+std::size_t matrix_word_count(std::size_t nrows, std::size_t ncols) {
+    auto max = std::numeric_limits<std::size_t>::max();
+    if (ncols != 0 && nrows > max / ncols) {
+        throw std::length_error("matrix has too many bits");
+    }
+    return nrows * words_for(ncols);
+}
+
+void check_row_index(std::size_t i, std::size_t nrows) {
+    if (i >= nrows) {
+        throw std::out_of_range("row index out of range");
+    }
 }
 
 void check_bit_index(std::size_t j, std::size_t nbits) {
@@ -50,8 +65,8 @@ std::size_t ConstRowView::xor_weight(ConstRowView rhs) const {
 
 void RowView::set(std::size_t j, bool bit) {
     check_bit_index(j, nbits_);
-    auto&      word = words_[j / word_bits];
-    const auto mask = std::uint64_t{ 1 } << (j % word_bits);
+    auto& word = words_[j / word_bits];
+    auto  mask = std::uint64_t{ 1 } << (j % word_bits);
     if (bit) {
         word |= mask;
     } else {
@@ -94,5 +109,67 @@ BRow& BRow::operator=(BRow&& other) noexcept {
     }
     return *this;
 }
+
+BMatrix::BMatrix(std::size_t nrows, std::size_t ncols)
+    : words_(matrix_word_count(nrows, ncols)), nrows_(nrows), ncols_(ncols) {}
+
+BMatrix BMatrix::identity(std::size_t n) {
+    BMatrix result(n, n);
+    for (std::size_t i = 0; i < n; ++i) {
+        result.set(i, i, true);
+    }
+    return result;
+}
+
+BMatrix::BMatrix(BMatrix&& other) noexcept
+    : words_(std::move(other.words_)), nrows_(other.nrows_),
+      ncols_(other.ncols_) {
+    other.words_.clear();
+    other.nrows_ = 0;
+    other.ncols_ = 0;
+}
+
+BMatrix& BMatrix::operator=(BMatrix&& other) noexcept {
+    if (this != &other) {
+        words_ = std::move(other.words_);
+        nrows_ = other.nrows_;
+        ncols_ = other.ncols_;
+        other.words_.clear();
+        other.nrows_ = 0;
+        other.ncols_ = 0;
+    }
+    return *this;
+}
+
+RowView BMatrix::row(std::size_t i) & {
+    check_row_index(i, nrows_);
+    auto step = words_for(ncols_);
+    auto words = std::span<std::uint64_t>(words_).subspan(i * step, step);
+    return { words, ncols_ };
+}
+
+ConstRowView BMatrix::row(std::size_t i) const& {
+    check_row_index(i, nrows_);
+    auto step = words_for(ncols_);
+    auto words = std::span<const std::uint64_t>(words_).subspan(i * step, step);
+    return { words, ncols_ };
+}
+
+bool BMatrix::get(std::size_t i, std::size_t j) const { return row(i).get(j); }
+
+void BMatrix::set(std::size_t i, std::size_t j, bool bit) {
+    row(i).set(j, bit);
+}
+
+void BMatrix::xor_rows(std::size_t dst, std::size_t src) {
+    auto lhs = row(dst);
+    auto rhs = row(src);
+    if (dst == src) {
+        throw std::invalid_argument("why you xor the same row?");
+    }
+    lhs ^= rhs;
+}
+
+std::size_t BMatrix::weight() const noexcept { return scalar::weight(words_); }
 
 } // namespace bm
