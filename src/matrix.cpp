@@ -262,4 +262,17 @@ BMatrix ConstRowsView::materialize() const {
     return res;
 }
 
+RowsView::RowsView(BMatrix& matrix, ConstRowsView read_only) noexcept
+    : read_only_(std::move(read_only)), matrix_(&matrix) {}
+
+RowView RowsView::row(std::size_t i) {
+    return matrix_->row(read_only_.source_index(i));
+}
+
+void RowsView::xor_rows(std::size_t dst, std::size_t src) {
+    const auto target = read_only_.source_index(dst);
+    const auto source = read_only_.source_index(src);
+    matrix_->xor_rows(target, source);
+}
+
 } // namespace bm
