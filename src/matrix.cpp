@@ -1,6 +1,7 @@
 #include "bm/matrix.hpp"
 #include "bm/scalar.hpp"
 
+#include <algorithm>
 #include <bit>
 #include <limits>
 #include <stdexcept>
@@ -15,11 +16,15 @@ std::size_t words_for(std::size_t nbits) noexcept {
     return nbits / word_bits + (nbits % word_bits != 0);
 }
 
-std::size_t matrix_word_count(std::size_t nrows, std::size_t ncols) {
+void check_matrix_size(std::size_t nrows, std::size_t ncols) {
     auto max = std::numeric_limits<std::size_t>::max();
     if (ncols != 0 && nrows > max / ncols) {
         throw std::length_error("matrix has too many bits");
     }
+}
+
+std::size_t matrix_word_count(std::size_t nrows, std::size_t ncols) {
+    check_matrix_size(nrows, ncols);
     return nrows * words_for(ncols);
 }
 
@@ -171,5 +176,55 @@ void BMatrix::xor_rows(std::size_t dst, std::size_t src) {
 }
 
 std::size_t BMatrix::weight() const noexcept { return scalar::weight(words_); }
+
+RowsView BMatrix::rows(std::size_t first, std::size_t count) & {
+    const BMatrix& m = *this;
+    return RowsView(*this, m.rows(first, count));
+}
+
+ConstRowsView BMatrix::rows(std::size_t first, std::size_t count) const& {
+    if (first > nrows_ || count > nrows_ - first) {
+        throw std::out_of_range("row range out of bounds");
+    }
+    return ConstRowsView(*this, first, count);
+}
+
+RowsView BMatrix::select(std::span<const std::size_t> ids) & {
+    const BMatrix& m = *this;
+    return RowsView(*this, m.select(ids));
+}
+
+ConstRowsView BMatrix::select(std::span<const std::size_t> ids) const& {
+    check_matrix_size(ids.size(), ncols_);
+    for (auto i : ids) {
+        check_row_index(i, nrows_);
+    }
+    return ConstRowsView(*this, ids);
+}
+
+ConstRowsView::ConstRowsView(const BMatrix& matrix,
+                             std::size_t    first,
+                             std::size_t    count) noexcept
+    : matrix_(&matrix), first_(first), count_(count) {}
+
+ConstRowsView::ConstRowsView(const BMatrix&               matrix,
+                             std::span<const std::size_t> ids)
+    : ids_(std::in_place, ids.begin(), ids.end()), matrix_(&matrix) {}
+
+std::size_t ConstRowsView::nrows() const noexcept {
+    if (ids_.has_value())
+        return ids_->size();
+
+    return count_;
+}
+
+// local to global
+std::size_t ConstRowsView::source_index(std::size_t i) const {
+    check_row_index(i, nrows());
+    if (ids_.has_value()) {
+        return (*ids_)[i];
+    }
+    return first_ + i;
+}
 
 } // namespace bm
