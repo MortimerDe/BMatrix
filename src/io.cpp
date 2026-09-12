@@ -110,4 +110,14 @@ BMatrix read_text(std::istream& in) {
     return M;
 }
 
+void write_text(std::ostream& out, const BMatrix& matrix) {
+    write_text_impl(out, matrix);
+}
+void write_text(std::ostream& out, const RowsView& rows) {
+    write_text_impl(out, rows);
+}
+void write_text(std::ostream& out, const ConstRowsView& rows) {
+    write_text_impl(out, rows);
+}
+
 } // namespace bm
