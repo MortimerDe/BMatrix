@@ -4,6 +4,7 @@ set_languages("c++23")
 set_warnings("all", "extra")
 
 add_rules("mode.debug", "mode.release")
+add_rules("plugin.compile_commands.autoupdate", {outputdir = ".vscode"})
 
 target("bm")
     set_kind("static")
