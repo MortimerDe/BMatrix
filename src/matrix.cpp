@@ -1,5 +1,6 @@
 #include "bm/matrix.hpp"
-#include "bm/scalar.hpp"
+// #include "bm/scalar.hpp"
+#include "backend_ops.hpp"
 
 #include <algorithm>
 #include <bit>
@@ -56,22 +57,18 @@ bool ConstRowView::get(std::size_t j) const {
 }
 
 std::size_t ConstRowView::weight() const noexcept {
-    return scalar::weight(words_);
+    return detail::backend_ops().weight(words_);
 }
 
 std::size_t ConstRowView::xor_weight(ConstRowView rhs) const {
     check_same_size(*this, rhs);
-    std::size_t wt = 0;
-    for (std::size_t i = 0; i < words_.size(); ++i) {
-        wt += std::popcount(words_[i] ^ rhs.words_[i]);
-    }
-    return wt;
+    return detail::backend_ops().xor_weight(words_, rhs.words_);
 }
 
 void RowView::set(std::size_t j, bool bit) {
     check_bit_index(j, nbits_);
     auto& word = words_[j / word_bits];
-    auto  mask = std::uint64_t{ 1 } << (j % word_bits);
+    auto  mask = std::uint64_t{1} << (j % word_bits);
     if (bit) {
         word |= mask;
     } else {
@@ -81,8 +78,7 @@ void RowView::set(std::size_t j, bool bit) {
 
 RowView RowView::operator^=(ConstRowView rhs) {
     check_same_size(*this, rhs);
-    for (std::size_t i = 0; i < words_.size(); ++i)
-        words_[i] ^= rhs.words_[i];
+    detail::backend_ops().xor_assign(words_, rhs.words_);
 
     return *this;
 }
@@ -90,11 +86,7 @@ RowView RowView::operator^=(ConstRowView rhs) {
 std::size_t RowView::xor_assign_weight(ConstRowView rhs) {
     check_same_size(*this, rhs);
     std::size_t wt = 0;
-    for (std::size_t i = 0; i < words_.size(); ++i) {
-        words_[i] ^= rhs.words_[i];
-        wt += std::popcount(words_[i]);
-    }
-    return wt;
+    return detail::backend_ops().xor_assign_weight(words_, rhs.words_);
 }
 
 BRow::BRow(std::size_t nbits) : words_(words_for(nbits)), nbits_(nbits) {}
@@ -150,14 +142,14 @@ RowView BMatrix::row(std::size_t i) & {
     check_row_index(i, nrows_);
     auto step = words_for(ncols_);
     auto words = std::span<std::uint64_t>(words_).subspan(i * step, step);
-    return { words, ncols_ };
+    return {words, ncols_};
 }
 
 ConstRowView BMatrix::row(std::size_t i) const& {
     check_row_index(i, nrows_);
     auto step = words_for(ncols_);
     auto words = std::span<const std::uint64_t>(words_).subspan(i * step, step);
-    return { words, ncols_ };
+    return {words, ncols_};
 }
 
 bool BMatrix::get(std::size_t i, std::size_t j) const { return row(i).get(j); }
@@ -175,7 +167,9 @@ void BMatrix::xor_rows(std::size_t dst, std::size_t src) {
     lhs ^= rhs;
 }
 
-std::size_t BMatrix::weight() const noexcept { return scalar::weight(words_); }
+std::size_t BMatrix::weight() const noexcept {
+    return detail::backend_ops().weight(words_);
+}
 
 RowsView BMatrix::rows(std::size_t first, std::size_t count) & {
     const BMatrix& m = *this;
@@ -247,14 +241,14 @@ std::span<const std::uint64_t> ConstRowsView::window_words() const noexcept {
 
 std::size_t ConstRowsView::weight() const noexcept {
     if (!selection_.ids.has_value()) {
-        return scalar::weight(window_words());
+        return detail::backend_ops().weight(window_words());
     }
 
     const auto  step = words_for(ncols());
     const auto  words = std::span<const std::uint64_t>(matrix_->words_);
     std::size_t total = 0;
     for (auto i : *selection_.ids) {
-        total += scalar::weight(words.subspan(i * step, step));
+        total += detail::backend_ops().weight(words.subspan(i * step, step));
     }
     return total;
 }
