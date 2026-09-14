@@ -233,9 +233,7 @@ ConstRowsView::ConstRowsView(const BMatrix&               matrix,
                              std::span<const std::size_t> ids)
     : selection_(ids), matrix_(&matrix) {}
 
-std::size_t ConstRowsView::nrows() const noexcept {
-    return selection_.size();
-}
+std::size_t ConstRowsView::nrows() const noexcept { return selection_.size(); }
 
 ConstRowView ConstRowsView::row(std::size_t i) const {
     return matrix_->row(selection_.source_index(i));
@@ -252,8 +250,8 @@ std::size_t ConstRowsView::weight() const noexcept {
         return scalar::weight(window_words());
     }
 
-    const auto step = words_for(ncols());
-    const auto words = std::span<const std::uint64_t>(matrix_->words_);
+    const auto  step = words_for(ncols());
+    const auto  words = std::span<const std::uint64_t>(matrix_->words_);
     std::size_t total = 0;
     for (auto i : *selection_.ids) {
         total += scalar::weight(words.subspan(i * step, step));
@@ -273,13 +271,13 @@ BMatrix ConstRowsView::materialize() const {
         return res;
     }
 
-    const auto step = words_for(ncols());
-    const auto input = std::span<const std::uint64_t>(matrix_->words_);
-    auto output = std::span<std::uint64_t>(res.words_);
+    const auto  step = words_for(ncols());
+    const auto  input = std::span<const std::uint64_t>(matrix_->words_);
+    auto        output = std::span<std::uint64_t>(res.words_);
     std::size_t i = 0;
     for (auto index : *selection_.ids) {
         const auto source = input.subspan(index * step, step);
-        auto target = output.subspan(i * step, step);
+        auto       target = output.subspan(i * step, step);
         std::copy(source.begin(), source.end(), target.begin());
         ++i;
     }
@@ -297,6 +295,15 @@ void RowsView::xor_rows(std::size_t dst, std::size_t src) {
     const auto target = read_only_.selection_.source_index(dst);
     const auto source = read_only_.selection_.source_index(src);
     matrix_->xor_rows(target, source);
+}
+
+void BMatrix::swap_rows(std::size_t i, std::size_t j) {
+    auto lhs = row(i);
+    auto rhs = row(j);
+    if (i == j)
+        return;
+
+    std::swap_ranges(lhs.words_.begin(), lhs.words_.end(), rhs.words_.begin());
 }
 
 } // namespace bm

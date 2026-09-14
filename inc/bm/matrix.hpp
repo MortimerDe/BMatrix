@@ -115,6 +115,7 @@ public:
     void        set(std::size_t i, std::size_t j, bool bit);
     void        xor_rows(std::size_t dst, std::size_t src);
     std::size_t weight() const noexcept;
+    void        swap_rows(std::size_t i, std::size_t j);
 
 private:
     friend class ConstRowsView;
