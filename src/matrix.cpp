@@ -85,7 +85,6 @@ RowView RowView::operator^=(ConstRowView rhs) {
 
 std::size_t RowView::xor_assign_weight(ConstRowView rhs) {
     check_same_size(*this, rhs);
-    std::size_t wt = 0;
     return detail::backend_ops().xor_assign_weight(words_, rhs.words_);
 }
 

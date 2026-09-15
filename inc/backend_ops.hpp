@@ -19,4 +19,7 @@ struct BackendOps {
 };
 
 const BackendOps& backend_ops() noexcept;
+
+extern const BackendOps scalar_ops;
+const BackendOps*       avx2_ops() noexcept;
 } // namespace bm::detail

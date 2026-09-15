@@ -31,17 +31,23 @@ std::size_t scalar_xor_assign_weight(MutWords lhs, Words rhs) noexcept {
     return total;
 }
 
+} // namespace
+
+namespace detail {
 constexpr BackendOps scalar_ops{
     Backend::scalar,   scalar::weight,           scalar_xor_assign,
     scalar_xor_weight, scalar_xor_assign_weight,
 };
+}
+
+namespace {
 
 const BackendOps* find_ops(Backend value) noexcept {
     switch (value) {
     case Backend::scalar:
-        return &scalar_ops;
+        return &detail::scalar_ops;
     case Backend::avx2:
-        return nullptr;
+        return detail::avx2_ops();
     case Backend::avx512:
         return nullptr;
     }
@@ -53,7 +59,7 @@ const BackendOps* automatic_ops() noexcept {
         return ops;
     if (const auto* ops = find_ops(Backend::avx2))
         return ops;
-    return &scalar_ops;
+    return &detail::scalar_ops;
 }
 
 std::atomic<const BackendOps*>& active_ops() noexcept {
