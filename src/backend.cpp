@@ -49,7 +49,7 @@ const BackendOps* find_ops(Backend value) noexcept {
     case Backend::avx2:
         return detail::avx2_ops();
     case Backend::avx512:
-        return nullptr;
+        return detail::avx512_ops();
     }
     return nullptr;
 }
