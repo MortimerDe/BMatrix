@@ -1,19 +1,13 @@
-#include <bm/io.hpp>
+#include "check.hpp"
+
+#include <bm/backend.hpp>
 #include <bm/matrix.hpp>
 
 #include <array>
-#include <cstdio>
-#include <print>
-#include <sstream>
-#include <stdexcept>
-#include <string_view>
+#include <initializer_list>
+#include <utility>
 
 namespace {
-void check(bool condition, const char* message) {
-    if (!condition)
-        throw std::runtime_error(message);
-}
-
 bm::BMatrix make_matrix(
     std::size_t nrows,
     std::size_t ncols,
@@ -52,36 +46,20 @@ void test_rows() {
     const auto                       rows = matrix.select(ids);
     check(rows.get(0, 512) && rows.get(1, 63), "select order");
     check(rows.weight() == 5, "select weight");
-}
 
-void test_io() {
-    std::istringstream input("2 9\n101\n10 0001\t0000 00010\n");
-    const auto         matrix = bm::read_text(input);
-
-    constexpr std::string_view text = "2 9\n101100001\n000000010\n";
-    std::ostringstream         formatted;
-    bm::write_text(formatted, matrix);
-    check(formatted.str() == text, "text I/O");
-
-    constexpr char    binary[] = "BM01"
-                                 "\x02\0\0\0\0\0\0\0"
-                                 "\x09\0\0\0\0\0\0\0"
-                                 "\x0d\x01\x80\0";
-    std::stringstream packed;
-    bm::write_binary(packed, matrix);
-    check(packed.str() == std::string_view(binary, sizeof(binary) - 1),
-          "BM01 bytes");
-
-    std::ostringstream unpacked;
-    bm::write_text(unpacked, bm::read_binary(packed));
-    check(unpacked.str() == text, "read_binary");
+    matrix.xor_rows(0, 1);
+    check(matrix.row(0).weight() == 3 && matrix.get(0, 0) &&
+              matrix.get(0, 63) && !matrix.get(0, 64) && matrix.get(0, 512),
+          "xor_rows");
 }
 } // namespace
 
-int main() try {
+int main() {
+    using bm::Backend;
+
+    check(bm::set_backend(Backend::scalar), "select scalar for matrix ops");
     test_rows();
-    test_io();
-} catch (const std::exception& error) {
-    std::println(stderr, "{}", error.what());
-    return 1;
+
+    if (bm::set_backend(Backend::avx2))
+        test_rows();
 }

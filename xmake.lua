@@ -11,15 +11,10 @@ target("bm")
     add_files("src/*.cpp")
     add_includedirs("inc", {public=true})
 
-target("bm_tests")
-    set_kind("binary")
-    add_deps("bm")
-    add_includedirs("src")
-    add_files("tests/scalar.cpp")
-    add_tests("scalar_weight")
-
-target("bm_matrix_tests")
-    set_kind("binary")
-    add_deps("bm")
-    add_files("tests/matrix.cpp")
-    add_tests("matrix_and_io")
+for _, file in ipairs(os.files("tests/*_tests.cpp")) do
+    target(path.basename(file))
+        set_kind("binary")
+        add_deps("bm")
+        add_files(file)
+        add_tests("default")
+end
