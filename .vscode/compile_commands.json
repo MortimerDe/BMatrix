@@ -1,6 +1,26 @@
 [
 {
   "directory": "/home/morta/research/bmatrix",
+  "arguments": ["/usr/sbin/g++", "-c", "-m64", "-fvisibility=hidden", "-fvisibility-inlines-hidden", "-Wall", "-Wextra", "-O3", "-std=c++23", "-Iinc", "-DNDEBUG", "-o", "build/.objs/matrix_ops_tests/linux/x86_64/release/tests/matrix_ops_tests.cpp.o", "tests/matrix_ops_tests.cpp"],
+  "file": "tests/matrix_ops_tests.cpp"
+},
+{
+  "directory": "/home/morta/research/bmatrix",
+  "arguments": ["/usr/sbin/g++", "-c", "-m64", "-fvisibility=hidden", "-fvisibility-inlines-hidden", "-Wall", "-Wextra", "-O3", "-std=c++23", "-Iinc", "-DNDEBUG", "-o", "build/.objs/matrix_io_tests/linux/x86_64/release/tests/matrix_io_tests.cpp.o", "tests/matrix_io_tests.cpp"],
+  "file": "tests/matrix_io_tests.cpp"
+},
+{
+  "directory": "/home/morta/research/bmatrix",
+  "arguments": ["/usr/sbin/g++", "-c", "-m64", "-fvisibility=hidden", "-fvisibility-inlines-hidden", "-Wall", "-Wextra", "-O3", "-std=c++23", "-Iinc", "-DNDEBUG", "-o", "build/.objs/backend_tests/linux/x86_64/release/tests/backend_tests.cpp.o", "tests/backend_tests.cpp"],
+  "file": "tests/backend_tests.cpp"
+},
+{
+  "directory": "/home/morta/research/bmatrix",
+  "arguments": ["/usr/sbin/g++", "-c", "-m64", "-fvisibility=hidden", "-fvisibility-inlines-hidden", "-Wall", "-Wextra", "-O3", "-std=c++23", "-Iinc", "-DNDEBUG", "-o", "build/.objs/scalar_tests/linux/x86_64/release/tests/scalar_tests.cpp.o", "tests/scalar_tests.cpp"],
+  "file": "tests/scalar_tests.cpp"
+},
+{
+  "directory": "/home/morta/research/bmatrix",
   "arguments": ["/usr/sbin/g++", "-c", "-m64", "-fvisibility=hidden", "-fvisibility-inlines-hidden", "-Wall", "-Wextra", "-O3", "-std=c++23", "-Iinc", "-DNDEBUG", "-o", "build/.objs/bm/linux/x86_64/release/src/avx2.cpp.o", "src/avx2.cpp"],
   "file": "src/avx2.cpp"
 },
@@ -28,24 +48,4 @@
   "directory": "/home/morta/research/bmatrix",
   "arguments": ["/usr/sbin/g++", "-c", "-m64", "-fvisibility=hidden", "-fvisibility-inlines-hidden", "-Wall", "-Wextra", "-O3", "-std=c++23", "-Iinc", "-DNDEBUG", "-o", "build/.objs/bm/linux/x86_64/release/src/io.cpp.o", "src/io.cpp"],
   "file": "src/io.cpp"
-},
-{
-  "directory": "/home/morta/research/bmatrix",
-  "arguments": ["/usr/sbin/g++", "-c", "-m64", "-fvisibility=hidden", "-fvisibility-inlines-hidden", "-Wall", "-Wextra", "-O3", "-std=c++23", "-Iinc", "-DNDEBUG", "-o", "build/.objs/matrix_ops_tests/linux/x86_64/release/tests/matrix_ops_tests.cpp.o", "tests/matrix_ops_tests.cpp"],
-  "file": "tests/matrix_ops_tests.cpp"
-},
-{
-  "directory": "/home/morta/research/bmatrix",
-  "arguments": ["/usr/sbin/g++", "-c", "-m64", "-fvisibility=hidden", "-fvisibility-inlines-hidden", "-Wall", "-Wextra", "-O3", "-std=c++23", "-Iinc", "-DNDEBUG", "-o", "build/.objs/matrix_io_tests/linux/x86_64/release/tests/matrix_io_tests.cpp.o", "tests/matrix_io_tests.cpp"],
-  "file": "tests/matrix_io_tests.cpp"
-},
-{
-  "directory": "/home/morta/research/bmatrix",
-  "arguments": ["/usr/sbin/g++", "-c", "-m64", "-fvisibility=hidden", "-fvisibility-inlines-hidden", "-Wall", "-Wextra", "-O3", "-std=c++23", "-Iinc", "-DNDEBUG", "-o", "build/.objs/scalar_tests/linux/x86_64/release/tests/scalar_tests.cpp.o", "tests/scalar_tests.cpp"],
-  "file": "tests/scalar_tests.cpp"
-},
-{
-  "directory": "/home/morta/research/bmatrix",
-  "arguments": ["/usr/sbin/g++", "-c", "-m64", "-fvisibility=hidden", "-fvisibility-inlines-hidden", "-Wall", "-Wextra", "-O3", "-std=c++23", "-Iinc", "-DNDEBUG", "-o", "build/.objs/backend_tests/linux/x86_64/release/tests/backend_tests.cpp.o", "tests/backend_tests.cpp"],
-  "file": "tests/backend_tests.cpp"
 }]

@@ -16,5 +16,7 @@ for _, file in ipairs(os.files("tests/*_tests.cpp")) do
         set_kind("binary")
         add_deps("bm")
         add_files(file)
-        add_tests("default")
+        add_tests("default", {
+            realtime_output = true
+        })
 end
