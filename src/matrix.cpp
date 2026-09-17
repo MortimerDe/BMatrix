@@ -57,12 +57,12 @@ bool ConstRowView::get(std::size_t j) const {
 }
 
 std::size_t ConstRowView::weight() const noexcept {
-    return detail::backend_ops().weight(words_);
+    return detail::backend_ops(words_.size()).weight(words_);
 }
 
 std::size_t ConstRowView::xor_weight(ConstRowView rhs) const {
     check_same_size(*this, rhs);
-    return detail::backend_ops().xor_weight(words_, rhs.words_);
+    return detail::backend_ops(words_.size()).xor_weight(words_, rhs.words_);
 }
 
 void RowView::set(std::size_t j, bool bit) {
@@ -78,14 +78,14 @@ void RowView::set(std::size_t j, bool bit) {
 
 RowView RowView::operator^=(ConstRowView rhs) {
     check_same_size(*this, rhs);
-    detail::backend_ops().xor_assign(words_, rhs.words_);
+    detail::backend_ops(words_.size()).xor_assign(words_, rhs.words_);
 
     return *this;
 }
 
 std::size_t RowView::xor_assign_weight(ConstRowView rhs) {
     check_same_size(*this, rhs);
-    return detail::backend_ops().xor_assign_weight(words_, rhs.words_);
+    return detail::backend_ops(words_.size()).xor_assign_weight(words_, rhs.words_);
 }
 
 BRow::BRow(std::size_t nbits) : words_(words_for(nbits)), nbits_(nbits) {}
@@ -167,7 +167,7 @@ void BMatrix::xor_rows(std::size_t dst, std::size_t src) {
 }
 
 std::size_t BMatrix::weight() const noexcept {
-    return detail::backend_ops().weight(words_);
+    return detail::backend_ops(words_.size()).weight(words_);
 }
 
 RowsView BMatrix::rows(std::size_t first, std::size_t count) & {
@@ -240,14 +240,16 @@ std::span<const std::uint64_t> ConstRowsView::window_words() const noexcept {
 
 std::size_t ConstRowsView::weight() const noexcept {
     if (!selection_.ids.has_value()) {
-        return detail::backend_ops().weight(window_words());
+        const auto words = window_words();
+        return detail::backend_ops(words.size()).weight(words);
     }
 
     const auto  step = words_for(ncols());
     const auto  words = std::span<const std::uint64_t>(matrix_->words_);
+    const auto& ops = detail::backend_ops(step);
     std::size_t total = 0;
     for (auto i : *selection_.ids) {
-        total += detail::backend_ops().weight(words.subspan(i * step, step));
+        total += ops.weight(words.subspan(i * step, step));
     }
     return total;
 }

@@ -18,7 +18,7 @@
 namespace bm::detail {
 #ifdef BM_AVX2_TARGET
 namespace {
-constexpr std::size_t block_words = 4;
+constexpr std::size_t block_words = avx2_block_words;
 
 BM_AVX2_INLINE __m256i load_block(Words words, std::size_t i) noexcept {
     return _mm256_loadu_si256(

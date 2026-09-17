@@ -18,7 +18,10 @@ struct BackendOps {
     std::size_t (*xor_assign_weight)(MutWords, Words) noexcept;
 };
 
-const BackendOps& backend_ops() noexcept;
+inline constexpr std::size_t avx2_block_words = 4;
+inline constexpr std::size_t avx512_block_words = 8;
+
+const BackendOps& backend_ops(std::size_t word_count) noexcept;
 
 extern const BackendOps scalar_ops;
 const BackendOps*       avx2_ops() noexcept;

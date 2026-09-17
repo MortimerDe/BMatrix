@@ -54,21 +54,30 @@ const BackendOps* find_ops(Backend value) noexcept {
     return nullptr;
 }
 
-const BackendOps* automatic_ops() noexcept {
-    if (const auto* ops = find_ops(Backend::avx512))
-        return ops;
-    if (const auto* ops = find_ops(Backend::avx2))
-        return ops;
-    return &detail::scalar_ops;
+const BackendOps& auto_ops(std::size_t word_count) noexcept {
+    if (word_count >= detail::avx512_block_words) {
+        static const auto* ops = find_ops(Backend::avx512);
+        if (ops)
+            return *ops;
+    }
+    if (word_count >= detail::avx2_block_words) {
+        static const auto* ops = find_ops(Backend::avx2);
+        if (ops)
+            return *ops;
+    }
+    return detail::scalar_ops;
 }
 
-std::atomic<const BackendOps*>& active_ops() noexcept {
-    static std::atomic<const BackendOps*> ops{automatic_ops()};
-    return ops;
-}
+constinit std::atomic<const BackendOps*> forced_ops{nullptr};
 } // namespace
 
-Backend backend() noexcept { return detail::backend_ops().curr; }
+Backend backend() noexcept {
+    return backend_for_words(detail::avx512_block_words);
+}
+
+Backend backend_for_words(std::size_t word_count) noexcept {
+    return detail::backend_ops(word_count).curr;
+}
 
 bool backend_available(Backend value) noexcept {
     return find_ops(value) != nullptr;
@@ -79,17 +88,19 @@ bool set_backend(Backend value) noexcept {
     if (!ops)
         return false;
 
-    active_ops().store(ops, std::memory_order_relaxed);
+    forced_ops.store(ops, std::memory_order_relaxed);
     return true;
 }
 
 void reset_backend() noexcept {
-    active_ops().store(automatic_ops(), std::memory_order_relaxed);
+    forced_ops.store(nullptr, std::memory_order_relaxed);
 }
 
 namespace detail {
-const BackendOps& backend_ops() noexcept {
-    return *active_ops().load(std::memory_order_relaxed);
+const BackendOps& backend_ops(std::size_t word_count) noexcept {
+    if (const auto* ops = forced_ops.load(std::memory_order_relaxed))
+        return *ops;
+    return auto_ops(word_count);
 }
 } // namespace detail
 } // namespace bm

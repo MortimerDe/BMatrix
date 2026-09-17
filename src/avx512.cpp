@@ -18,7 +18,7 @@
 namespace bm::detail {
 #ifdef BM_AVX512_TARGET
 namespace {
-constexpr std::size_t block_words = 8;
+constexpr std::size_t block_words = avx512_block_words;
 
 BM_AVX512_INLINE __m512i load_block(Words words, std::size_t i) noexcept {
     return _mm512_loadu_si512(words.data() + i);
