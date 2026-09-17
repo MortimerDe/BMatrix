@@ -17,6 +17,12 @@ if has_config("benchmarks") then
         add_files("benchmarks/row_ops.cpp")
         add_packages("benchmark")
     target_end()
+    target("bm_rank_bench")
+        set_kind("binary")
+        add_deps("bm")
+        add_files("benchmarks/rank.cpp")
+        add_packages("benchmark")
+    target_end()
 end
 
 target("bm")
