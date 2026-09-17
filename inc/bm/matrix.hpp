@@ -24,6 +24,7 @@ private:
     friend class BMatrix;
     friend class BRow;
     friend class RowView;
+    friend class RowBasis;
 
     ConstRowView(std::span<const std::uint64_t> words,
                  std::size_t                    nbits) noexcept
