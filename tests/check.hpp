@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstddef>
+#include <cstdlib>
 #include <print>
 #include <source_location>
 
@@ -38,6 +39,7 @@ check(bool                 condition,
         std::println("{}\t- {}{} {}:{}\t\t{}{}", test_ansi::red, test_ansi::reset, test_ansi::gray,
                      location.file_name(), location.line(), message,
                      test_ansi::reset);
+        std::exit(EXIT_FAILURE);
     }
 
     return condition;
