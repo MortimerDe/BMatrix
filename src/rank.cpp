@@ -73,6 +73,7 @@ bool RowBasis::try_insert(ConstRowView row) {
 
         const auto stored =
             detail::Words(basis_words_).subspan(offset, suffix.size());
+        // the stored row is zero before the pivot. check this word again after XOR
         detail::backend_ops(suffix.size()).xor_assign(suffix, stored);
     }
 

@@ -5,7 +5,13 @@
 #include <iosfwd>
 
 namespace bm {
+// "rows cols" on the first line, then bits in row order
+// whitespace between bits is fine
 BMatrix read_text(std::istream& in);
+
+// "BM01", then rows and cols (uint64_t, little-endian)
+// each row starts on a new byte. column 0 is bit 0 of that byte
+// padding in the last byte is zero
 BMatrix read_binary(std::istream& in);
 
 void write_text(std::ostream& out, const BMatrix& matrix);

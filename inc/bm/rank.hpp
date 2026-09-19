@@ -7,6 +7,7 @@
 #include <vector>
 
 namespace bm {
+// GF(2) row basis. add one row at a time, all with the same width
 class RowBasis {
 public:
     explicit RowBasis(std::size_t ncols);
@@ -15,12 +16,15 @@ public:
     RowBasis(RowBasis&& other) noexcept;
     RowBasis& operator=(RowBasis other) noexcept;
 
+    // true if the rank grew. throws if the row width differs
     [[nodiscard]] bool try_insert(ConstRowView row);
     std::size_t        rank() const noexcept { return rank_; }
 
 private:
     void swap(RowBasis& other) noexcept;
 
+    // pivot column -> offset in basis_words_
+    // stored rows start at the word with the pivot
     std::vector<std::size_t>   pivot_offsets_;
     std::vector<std::uint64_t> basis_words_;
     std::vector<std::uint64_t> scratch_;

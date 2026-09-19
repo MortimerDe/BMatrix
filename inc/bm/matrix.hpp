@@ -13,6 +13,7 @@ class RowView;
 class ConstRowsView;
 class RowsView;
 
+// borrows one row. keep its storage valid
 class ConstRowView {
 public:
     std::size_t size() const noexcept { return nbits_; }
@@ -34,6 +35,7 @@ private:
     std::size_t                    nbits_;
 };
 
+// writes go back to the original row
 class RowView {
 public:
     operator ConstRowView() const noexcept { return { words_, nbits_ }; }
@@ -57,6 +59,7 @@ private:
     std::size_t              nbits_;
 };
 
+// owns one packed row
 class BRow {
 public:
     explicit BRow(std::size_t nbits);
@@ -85,6 +88,8 @@ private:
     std::size_t                nbits_;
 };
 
+// rows in order, each starting at a new 64-bit word
+// column 0 is bit 0 of the first word. padding stays zero
 class BMatrix {
 public:
     BMatrix(std::size_t nrows, std::size_t ncols);
@@ -102,12 +107,12 @@ public:
     ConstRowView row(std::size_t i) const&;
     ConstRowView row(std::size_t i) const&& = delete;
 
-    // only ranges
+    // consecutive rows starting at first
     RowsView      rows(std::size_t first, std::size_t count) &;
     ConstRowsView rows(std::size_t first, std::size_t count) const&;
     ConstRowsView rows(std::size_t first, std::size_t count) const&& = delete;
 
-    // arbitrary selection
+    // copies ids and keeps their order and duplicates
     RowsView      select(std::span<const std::size_t> ids) &;
     ConstRowsView select(std::span<const std::size_t> ids) const&;
     ConstRowsView select(std::span<const std::size_t> ids) const&& = delete;
@@ -126,6 +131,7 @@ private:
     std::size_t                ncols_;
 };
 
+// borrows rows from the source matrix by index
 class ConstRowsView {
 public:
     std::size_t nrows() const noexcept;
@@ -134,6 +140,7 @@ public:
     ConstRowView row(std::size_t i) const;
     bool get(std::size_t i, std::size_t j) const { return row(i).get(j); }
     std::size_t weight() const noexcept;
+    // copies the selected rows into a new matrix
     BMatrix     materialize() const;
 
 private:
@@ -163,6 +170,7 @@ private:
     const BMatrix* matrix_;
 };
 
+// writes go back to the source matrix
 class RowsView {
 public:
     std::size_t nrows() const noexcept { return read_only_.nrows(); }
@@ -174,6 +182,7 @@ public:
         return read_only_.get(i, j);
     }
     void set(std::size_t i, std::size_t j, bool bit) { row(i).set(j, bit); }
+    // dst and src must refer to different rows in the source matrix
     void xor_rows(std::size_t dst, std::size_t src);
 
     std::size_t weight() const noexcept { return read_only_.weight(); }

@@ -30,6 +30,7 @@ store_block(MutWords words, std::size_t i, __m256i block) noexcept {
     _mm256_storeu_si256(reinterpret_cast<__m256i*>(words.data() + i), block);
 }
 
+// look up the bit count for each 4-bit half, then sum per word
 BM_AVX2_INLINE __m256i count_bits(__m256i block) noexcept {
     const auto table = _mm256_broadcastsi128_si256(
         _mm_setr_epi8(0, 1, 1, 2, 1, 2, 2, 3, 1, 2, 2, 3, 2, 3, 3, 4));
