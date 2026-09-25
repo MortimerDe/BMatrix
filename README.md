@@ -1,78 +1,138 @@
 # BMatrix
 
-Packed binary matrices over GF(2) in C++23.
+BMatrix is a C++23 library for packed binary matrices over GF(2). It supports
+row views, XOR and bit counting, batch and incremental rank, and file I/O
+in text and binary `BM01` formats.
 
-## build
+## Tech
 
-Use a C++23 compiler and xmake 3.0.6 or newer.
+- **xmake** for builds and tests.
+- **Scalar, AVX2, and AVX-512** backends. Auto mode picks one based on CPU
+  support and the size of the input.
+- **Google Benchmark** for optional performance tests.
+
+## Build
+
+You need xmake 3.0.6 or newer and a C++23 toolchain. The tests use `<print>`.
+
+From the project root, build the static library and run the tests.
 
 ```sh
-xmake
+xmake f -m release --benchmarks=n
+xmake build bm
 xmake test
 ```
 
-To use the library from another target in this project, add `add_deps("bm")`.
+Use `-m debug` for a debug build. Public headers are in `inc/bm/`.
+To link from another target in the same project, use `add_deps("bm")`.
 
-## read a matrix and get its rank
+## Matrices and views
 
-Text input starts with `rows cols` and a newline. Then come the bits in row order.
+Include `<bm/matrix.hpp>`. `BMatrix(rows, cols)` starts with all bits set to zero.
+Row and column indices start at zero.
 
 ```cpp
-#include <bm/io.hpp>
-#include <bm/rank.hpp>
+bm::BMatrix matrix(3, 5);
+matrix.set(0, 1, true);
+matrix.set(1, 2, true);
+matrix.set(2, 3, true);
 
-#include <cstddef>
-#include <iostream>
-#include <sstream>
+auto row = matrix.row(0);
+auto range = matrix.rows(0, 2); // first two rows
 
-int main() {
-    std::istringstream in("3 3\n011\n101\n110\n");
-    const auto matrix = bm::read_text(in);
-    std::cout << bm::rank(matrix) << '\n'; // 2
+const std::array<std::size_t, 2> ids{2, 0};
+auto selected = matrix.select(ids);
+auto copy = selected.materialize();
+```
 
-    bm::RowBasis basis(matrix.ncols());
-    for (std::size_t i = 0; i < matrix.nrows(); ++i) {
-        if (basis.try_insert(matrix.row(i)))
-            std::cout << "rank now " << basis.rank() << '\n';
-    }
+`select()` keeps the order and any duplicates in `ids`. Views borrow the
+matrix's storage, so keep it valid while you use them. `materialize()` makes
+an owning copy. Use `BRow` for a standalone row that owns its data.
+
+## Row operations
+
+Mutable views write through to the matrix. `weight()` counts set bits in
+a row, a selection, or the whole matrix.
+
+```cpp
+auto dst = matrix.row(0);
+const auto src = matrix.row(1);
+
+const auto distance = bm::xor_weight(dst, src); // Hamming distance
+const auto new_weight = bm::xor_assign_weight(dst, src); // updates dist
+```
+
+For plain XOR, use `dst ^= src` or `matrix.xor_rows(dst_index, src_index)`.
+Use `matrix.swap_rows(i, j)` to exchange two rows.
+
+Indices passed to a selection are local to that selection.
+
+```cpp
+selected.xor_rows(1, 0); // matrix row 0 ^= matrix row 2
+```
+
+The two indices passed to `xor_rows()` must refer to different source rows.
+
+## Rank
+
+Include `<bm/rank.hpp>`. `bm::rank()` works on a matrix or a row selection.
+
+```cpp
+const auto rank = bm::rank(matrix);
+```
+
+Use `bm::RowBasis` to keep the rank as you add rows. All rows must have the
+same width. `try_insert()` returns `true` when the row increases the rank.
+
+This collects a set of independent rows by index.
+
+```cpp
+bm::RowBasis basis(matrix.ncols());
+std::vector<std::size_t> independent_rows;
+
+for (std::size_t i = 0; i < matrix.nrows(); ++i) {
+    if (basis.try_insert(matrix.row(i)))
+        independent_rows.push_back(i);
 }
 ```
 
-Use `RowBasis` when rows arrive one at a time. `try_insert()` returns true
-when the new row increases the rank.
+`basis.rank()` gives the rank at any point, including between insertions.
 
-## select rows and write them
+## File I/O
+
+Include `<bm/io.hpp>`. The file helpers take a path and open the file
+in the right mode.
+
+| Format | Load | Save |
+| --- | --- | --- |
+| Text | `bm::load_text(path)` | `bm::save_text(path, matrix)` |
+| Binary (`BM01`) | `bm::load_binary(path)` | `bm::save_binary(path, matrix)` |
+
+This saves a text matrix in binary form.
 
 ```cpp
-#include <bm/io.hpp>
-
-#include <array>
-#include <cstddef>
-#include <fstream>
-
-int main() {
-    auto matrix = bm::BMatrix::identity(3);
-    const std::array<std::size_t, 2> ids{2, 0};
-    auto rows = matrix.select(ids);
-    rows.xor_rows(1, 0); // matrix row 0 ^= matrix row 2
-
-    std::ofstream out("rows.bm", std::ios::binary);
-    bm::write_binary(out, rows);
-}
+const auto from_text = bm::load_text("matrix.txt");
+bm::save_binary("matrix.bm", from_text);
 ```
 
-The view uses the source matrix's storage. Keep the matrix alive while using
-the view, or call `rows.materialize()` for an owned copy. See [io.hpp](inc/bm/io.hpp)
-for the `BM01` layout. Open binary files with `std::ios::binary`.
+Text files start with `rows cols` on their own line. The bits follow
+in row order, with spaces or line breaks wherever you need them.
 
-## backends
+Both save functions also accept row selections.
 
-Auto picks `scalar`, AVX2 or AVX-512 based on CPU support and buffer size.
-`backend_for_words(n)` shows the choice for `n` packed 64-bit words.
-`set_backend()` sets a library-wide override and returns false if unavailable.
-`reset_backend()` goes back to auto.
+## Backends
 
-## benchmarks
+Include `<bm/backend.hpp>`. `bm::backend()` shows the current preference,
+and `bm::backend_for_words(n)` shows the choice for a buffer of `n`
+packed 64-bit words. Auto mode uses `scalar` for short buffers.
+
+`bm::set_backend()` forces a backend for the whole library and returns
+`false` if it is unavailable. `bm::reset_backend()` goes back to auto.
+
+## Benchmarks
+
+`bm_bench` measures row operations. `bm_rank_bench` measures rank and
+insertion of a dependent row into an existing basis.
 
 ```sh
 xmake f -m release --benchmarks=y

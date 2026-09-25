@@ -4,6 +4,7 @@
 #include <array>
 #include <charconv>
 #include <cstdint>
+#include <fstream>
 #include <istream>
 #include <locale>
 #include <ostream>
@@ -142,7 +143,7 @@ std::uint64_t decode_u64(const char* bytes) {
     std::uint64_t value = 0;
     for (std::size_t i = 0; i < dims_bytes; ++i) {
         const auto byte = static_cast<std::uint8_t>(bytes[i]);
-        value |= std::uint64_t{ byte } << (8 * i);
+        value |= std::uint64_t{byte} << (8 * i);
     }
     return value;
 }
@@ -178,7 +179,7 @@ template <class M> void write_binary_impl(std::ostream& out, const M& matrix) {
 
     for (std::size_t i = 0; i < nrows; ++i) {
         const auto row = matrix.row(i);
-        std::fill(bytes.begin(), bytes.end(), std::uint8_t{ 0 });
+        std::fill(bytes.begin(), bytes.end(), std::uint8_t{0});
 
         for (std::size_t j = 0; j < row.size(); ++j) {
             if (row.get(j))
@@ -245,6 +246,65 @@ void write_binary(std::ostream& out, const RowsView& rows) {
 
 void write_binary(std::ostream& out, const ConstRowsView& rows) {
     write_binary_impl(out, rows);
+}
+
+// helpers
+namespace {
+BMatrix load_file(const std::filesystem::path& path,
+                  std::ios::openmode           mode,
+                  BMatrix (*read)(std::istream&)) {
+    std::ifstream in(path, mode);
+    if (!in)
+        throw std::ios_base::failure("could not open matrix file for reading");
+    return read(in);
+}
+
+template <class M>
+void save_file(const std::filesystem::path& path,
+               const M&                     matrix,
+               std::ios::openmode           mode,
+               void (*write)(std::ostream&, const M&)) {
+    std::ofstream out(path, mode);
+    if (!out)
+        throw std::ios_base::failure("could not open matrix file for writing");
+
+    write(out, matrix);
+    out.close();
+    if (!out)
+        throw std::ios_base::failure("could not close matrix file");
+}
+} // namespace
+
+BMatrix load_text(const std::filesystem::path& path) {
+    return load_file(path, std::ios::in, read_text);
+}
+
+BMatrix load_binary(const std::filesystem::path& path) {
+    return load_file(path, std::ios::binary, read_binary);
+}
+
+void save_text(const std::filesystem::path& path, const BMatrix& matrix) {
+    save_file(path, matrix, std::ios::out, write_text);
+}
+
+void save_text(const std::filesystem::path& path, const RowsView& rows) {
+    save_file(path, rows, std::ios::out, write_text);
+}
+
+void save_text(const std::filesystem::path& path, const ConstRowsView& rows) {
+    save_file(path, rows, std::ios::out, write_text);
+}
+
+void save_binary(const std::filesystem::path& path, const BMatrix& matrix) {
+    save_file(path, matrix, std::ios::binary, write_binary);
+}
+
+void save_binary(const std::filesystem::path& path, const RowsView& rows) {
+    save_file(path, rows, std::ios::binary, write_binary);
+}
+
+void save_binary(const std::filesystem::path& path, const ConstRowsView& rows) {
+    save_file(path, rows, std::ios::binary, write_binary);
 }
 
 } // namespace bm
