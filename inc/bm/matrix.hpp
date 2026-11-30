@@ -26,6 +26,7 @@ private:
     friend class BRow;
     friend class RowView;
     friend class RowBasis;
+    friend BMatrix multiply(const BMatrix& lhs, const BMatrix& rhs);
 
     ConstRowView(std::span<const std::uint64_t> words,
                  std::size_t                    nbits) noexcept
@@ -38,7 +39,7 @@ private:
 // writes go back to the original row
 class RowView {
 public:
-    operator ConstRowView() const noexcept { return { words_, nbits_ }; }
+    operator ConstRowView() const noexcept { return {words_, nbits_}; }
 
     std::size_t size() const noexcept { return nbits_; }
     bool        get(std::size_t j) const { return ConstRowView(*this).get(j); }
@@ -69,8 +70,8 @@ public:
     BRow(BRow&& other) noexcept;
     BRow& operator=(BRow&& other) noexcept;
 
-    RowView      view() & noexcept { return { words_, nbits_ }; }
-    ConstRowView view() const& noexcept { return { words_, nbits_ }; }
+    RowView      view() & noexcept { return {words_, nbits_}; }
+    ConstRowView view() const& noexcept { return {words_, nbits_}; }
     ConstRowView view() const&& = delete;
 
     std::size_t size() const noexcept { return nbits_; }
@@ -141,7 +142,7 @@ public:
     bool get(std::size_t i, std::size_t j) const { return row(i).get(j); }
     std::size_t weight() const noexcept;
     // copies the selected rows into a new matrix
-    BMatrix     materialize() const;
+    BMatrix materialize() const;
 
 private:
     friend class BMatrix;
