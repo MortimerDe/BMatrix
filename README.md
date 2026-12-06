@@ -26,6 +26,44 @@ xmake test
 Use `-m debug` for a debug build. Public headers are in `include/bm/`.
 To link from another target in the same project, use `add_deps("bm")`.
 
+## Use with xmake
+
+From the root of your application repository, add BMatrix as a submodule
+and check out `v0.1.0`.
+
+```sh
+git submodule add https://github.com/MortimerDe/BMatrix.git vendor/BMatrix
+git -C vendor/BMatrix switch --detach v0.1.0
+```
+
+In your application's `xmake.lua`, include the submodule and add `bm`
+as a target dependency.
+
+```lua
+set_languages("c++23")
+includes("vendor/BMatrix")
+
+target("app")
+    set_kind("binary")
+    add_files("main.cpp")
+    add_deps("bm")
+```
+
+Include `<bm/matrix.hpp>` in your code and run `xmake build app`.
+xmake builds BMatrix and links it into your application.
+
+Commit the build settings and the submodule entry to pin the BMatrix version.
+
+```sh
+git add .gitmodules vendor/BMatrix xmake.lua
+git commit -m "Pin BMatrix v0.1.0"
+```
+
+Clone the application with `git clone --recurse-submodules`. In an existing
+checkout, run `git submodule update --init --recursive` to fetch the pinned
+version.
+
+
 ## Matrices and views
 
 Include `<bm/matrix.hpp>`. `BMatrix(rows, cols)` starts with all bits set to zero.
