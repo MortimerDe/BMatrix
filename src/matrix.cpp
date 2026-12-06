@@ -287,6 +287,19 @@ RowView RowsView::row(std::size_t i) {
     return matrix_->row(read_only_.selection_.source_index(i));
 }
 
+std::size_t ConstColumnView::size() const noexcept { return matrix_->nrows(); }
+
+bool ConstColumnView::get(std::size_t i) const {
+    return matrix_->get(i, column_);
+}
+
+ConstColumnView BMatrix::column(std::size_t j) const& {
+    if (j >= ncols())
+        throw std::out_of_range("column index out of range");
+
+    return {*this, j};
+}
+
 void RowsView::xor_rows(std::size_t dst, std::size_t src) {
     const auto target = read_only_.selection_.source_index(dst);
     const auto source = read_only_.selection_.source_index(src);

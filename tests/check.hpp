@@ -30,15 +30,15 @@ check(bool                 condition,
     if (condition) {
         ++stats.passed;
 
-        std::println("{}\t+ {}{}{}:{}\t\t{}{}", test_ansi::green, test_ansi::reset, test_ansi::gray,
-                     location.file_name(), location.line(), message,
-                     test_ansi::reset);
+        std::println("{}\t+ {}{}{}:{}\t\t{}{}", test_ansi::green,
+                     test_ansi::reset, test_ansi::gray, location.file_name(),
+                     location.line(), message, test_ansi::reset);
     } else {
         ++stats.failed;
 
-        std::println("{}\t- {}{} {}:{}\t\t{}{}", test_ansi::red, test_ansi::reset, test_ansi::gray,
-                     location.file_name(), location.line(), message,
-                     test_ansi::reset);
+        std::println("{}\t- {}{} {}:{}\t\t{}{}", test_ansi::red,
+                     test_ansi::reset, test_ansi::gray, location.file_name(),
+                     location.line(), message, test_ansi::reset);
         std::exit(EXIT_FAILURE);
     }
 

@@ -93,6 +93,21 @@ private:
     std::size_t                nbits_;
 };
 
+class ConstColumnView {
+public:
+    std::size_t size() const noexcept;
+    bool        get(std::size_t i) const;
+
+private:
+    friend class BMatrix;
+
+    ConstColumnView(const BMatrix& matrix, std::size_t column) noexcept
+        : matrix_(&matrix), column_(column) {}
+
+    const BMatrix* matrix_;
+    std::size_t    column_;
+};
+
 // rows in order, each starting at a new 64-bit word
 // column 0 is bit 0 of the first word. padding stays zero
 class BMatrix {
@@ -127,6 +142,9 @@ public:
     void        xor_rows(std::size_t dst, std::size_t src);
     std::size_t weight() const noexcept;
     void        swap_rows(std::size_t i, std::size_t j);
+
+    ConstColumnView column(std::size_t j) const&;
+    ConstColumnView column(std::size_t j) const&& = delete;
 
 private:
     friend class ConstRowsView;

@@ -54,6 +54,27 @@ void test_rows() {
               matrix.get(0, 1024),
           "xor_rows");
 }
+
+void test_column_view() {
+    bm::BMatrix matrix(3, 66);
+    matrix.set(0, 65, true);
+    matrix.set(1, 64, true);
+
+    const bm::BMatrix& source = matrix;
+    const auto         column = source.column(65);
+    check(column.size() == 3 && column.get(0) && !column.get(1) &&
+              !column.get(2),
+          "read column in the second word");
+
+    matrix.set(0, 65, false);
+    auto row = matrix.row(1);
+    row.set(65, true);
+    check(!column.get(0) && column.get(1) && !column.get(2),
+          "column view sees matrix changes");
+
+    const bm::BMatrix empty(0, 2);
+    check(empty.column(1).size() == 0, "read a zero-length column");
+}
 } // namespace
 
 int main() {
@@ -61,6 +82,7 @@ int main() {
 
     check(bm::set_backend(Backend::scalar), "select scalar for matrix ops");
     test_rows();
+    test_column_view();
 
     for (auto backend : {Backend::avx2, Backend::avx512}) {
         if (bm::set_backend(backend))
