@@ -28,6 +28,7 @@ private:
     friend class BRow;
     friend class RowView;
     friend class RowBasis;
+    friend class RowSpaceSolver;
     friend BMatrix multiply(const BMatrix& lhs, const BMatrix& rhs);
     friend BRow    combine_rows(const BMatrix& matrix, ConstRowView mask);
 
