@@ -206,4 +206,6 @@ inline std::size_t xor_assign_weight(RowView lhs, ConstRowView rhs) {
     return lhs.xor_assign_weight(rhs);
 }
 
+BMatrix transpose(const BMatrix& matrix);
+
 } // namespace bm
