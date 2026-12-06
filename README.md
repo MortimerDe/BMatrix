@@ -73,6 +73,49 @@ selected.xor_rows(1, 0); // matrix row 0 ^= matrix row 2
 
 The two indices passed to `xor_rows()` must refer to different source rows.
 
+## Column views
+
+`column(j)` gives a read-only view of column `j`. It has one bit per row
+and reflects changes to the matrix.
+
+```cpp
+bm::BMatrix matrix(2, 3);
+const auto column = matrix.column(1);
+
+matrix.set(0, 1, true);
+const bool first = column.get(0); // true
+```
+
+Keep the matrix alive while using the view. Take a new view after moving
+or replacing the matrix.
+
+## Transpose, multiplication and row combinations
+
+`transpose(H)` copies an `m × n` matrix into an `n × m` matrix.
+
+`multiply(A, B)` computes the matrix product over GF(2) and requires
+`A.ncols() == B.nrows()`.
+
+`combine_rows(H, mask)` XORs the rows selected by the set bits of `mask`.
+The mask has `H.nrows()` bits and the result has `H.ncols()` bits.
+Both `multiply` and `combine_rows` are declared in `<bm/multiply.hpp>`.
+
+```cpp
+bm::BMatrix H(2, 3);
+H.set(0, 0, true);
+H.set(0, 1, true);
+H.set(1, 0, true);
+H.set(1, 2, true);
+
+const auto Ht = bm::transpose(H);
+const auto product = bm::multiply(H, Ht); // 2 × 2
+
+bm::BRow mask(H.nrows());
+mask.set(0, true);
+mask.set(1, true);
+const auto combined = bm::combine_rows(H, mask.view()); // [0, 1, 1]
+```
+
 ## Rank
 
 Include `<bm/rank.hpp>`. `bm::rank()` works on a matrix or a row selection.
@@ -97,6 +140,44 @@ for (std::size_t i = 0; i < matrix.nrows(); ++i) {
 ```
 
 `basis.rank()` gives the rank at any point, including between insertions.
+
+### Null space
+
+`RowBasis::nullspace_basis()` returns a basis for the solutions of the
+homogeneous system represented by the inserted rows. For equations of
+width `n` and rank `r`, the result has `n - r` rows of `n` bits each.
+
+For the matrix above, insert `Ht.row(0)` to keep column `0` at zero.
+Each returned mask can then be used to combine rows of `H`.
+
+```cpp
+bm::RowBasis equations(H.nrows());
+(void)equations.try_insert(Ht.row(0));
+
+const auto masks = equations.nullspace_basis();
+for (std::size_t i = 0; i < masks.nrows(); ++i) {
+    const auto row = bm::combine_rows(H, masks.row(i));
+    // row.get(0) is false
+}
+```
+
+### Row-space coordinates
+
+Build a `RowSpaceSolver` once to look up several targets against the same
+matrix.
+
+`coordinates(target)` takes a row of `H.ncols()` bits and returns
+one mask of `H.nrows()` bits that reconstructs `target` through
+`combine_rows`. A target outside the row space gives `std::nullopt`.
+
+```cpp
+const bm::RowSpaceSolver solver(H);
+const auto coordinates = solver.coordinates(combined.view());
+
+bm::BRow outside(H.ncols());
+outside.set(0, true);
+const auto missing = solver.coordinates(outside.view()); // std::nullopt
+```
 
 ## File I/O
 

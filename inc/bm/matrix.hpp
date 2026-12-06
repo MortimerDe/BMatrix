@@ -1,5 +1,6 @@
 #pragma once
 
+#include "bm/multiply.hpp"
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -12,6 +13,7 @@ class BMatrix;
 class RowView;
 class ConstRowsView;
 class RowsView;
+class BRow;
 
 // borrows one row. keep its storage valid
 class ConstRowView {
@@ -26,6 +28,9 @@ private:
     friend class BRow;
     friend class RowView;
     friend class RowBasis;
+    friend class RowSpaceSolver;
+    friend BMatrix multiply(const BMatrix& lhs, const BMatrix& rhs);
+    friend BRow    combine_rows(const BMatrix& matrix, ConstRowView mask);
 
     ConstRowView(std::span<const std::uint64_t> words,
                  std::size_t                    nbits) noexcept
@@ -38,7 +43,7 @@ private:
 // writes go back to the original row
 class RowView {
 public:
-    operator ConstRowView() const noexcept { return { words_, nbits_ }; }
+    operator ConstRowView() const noexcept { return {words_, nbits_}; }
 
     std::size_t size() const noexcept { return nbits_; }
     bool        get(std::size_t j) const { return ConstRowView(*this).get(j); }
@@ -69,8 +74,8 @@ public:
     BRow(BRow&& other) noexcept;
     BRow& operator=(BRow&& other) noexcept;
 
-    RowView      view() & noexcept { return { words_, nbits_ }; }
-    ConstRowView view() const& noexcept { return { words_, nbits_ }; }
+    RowView      view() & noexcept { return {words_, nbits_}; }
+    ConstRowView view() const& noexcept { return {words_, nbits_}; }
     ConstRowView view() const&& = delete;
 
     std::size_t size() const noexcept { return nbits_; }
@@ -86,6 +91,21 @@ public:
 private:
     std::vector<std::uint64_t> words_;
     std::size_t                nbits_;
+};
+
+class ConstColumnView {
+public:
+    std::size_t size() const noexcept;
+    bool        get(std::size_t i) const;
+
+private:
+    friend class BMatrix;
+
+    ConstColumnView(const BMatrix& matrix, std::size_t column) noexcept
+        : matrix_(&matrix), column_(column) {}
+
+    const BMatrix* matrix_;
+    std::size_t    column_;
 };
 
 // rows in order, each starting at a new 64-bit word
@@ -123,6 +143,9 @@ public:
     std::size_t weight() const noexcept;
     void        swap_rows(std::size_t i, std::size_t j);
 
+    ConstColumnView column(std::size_t j) const&;
+    ConstColumnView column(std::size_t j) const&& = delete;
+
 private:
     friend class ConstRowsView;
 
@@ -141,7 +164,7 @@ public:
     bool get(std::size_t i, std::size_t j) const { return row(i).get(j); }
     std::size_t weight() const noexcept;
     // copies the selected rows into a new matrix
-    BMatrix     materialize() const;
+    BMatrix materialize() const;
 
 private:
     friend class BMatrix;
@@ -204,5 +227,7 @@ inline std::size_t xor_weight(ConstRowView lhs, ConstRowView rhs) {
 inline std::size_t xor_assign_weight(RowView lhs, ConstRowView rhs) {
     return lhs.xor_assign_weight(rhs);
 }
+
+BMatrix transpose(const BMatrix& matrix);
 
 } // namespace bm

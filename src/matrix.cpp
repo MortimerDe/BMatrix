@@ -3,7 +3,7 @@
 #include "backend_ops.hpp"
 
 #include <algorithm>
-#include <bit>
+// #include <bit>
 #include <limits>
 #include <stdexcept>
 #include <utility>
@@ -85,7 +85,8 @@ RowView RowView::operator^=(ConstRowView rhs) {
 
 std::size_t RowView::xor_assign_weight(ConstRowView rhs) {
     check_same_size(*this, rhs);
-    return detail::backend_ops(words_.size()).xor_assign_weight(words_, rhs.words_);
+    return detail::backend_ops(words_.size())
+        .xor_assign_weight(words_, rhs.words_);
 }
 
 BRow::BRow(std::size_t nbits) : words_(words_for(nbits)), nbits_(nbits) {}
@@ -286,6 +287,19 @@ RowView RowsView::row(std::size_t i) {
     return matrix_->row(read_only_.selection_.source_index(i));
 }
 
+std::size_t ConstColumnView::size() const noexcept { return matrix_->nrows(); }
+
+bool ConstColumnView::get(std::size_t i) const {
+    return matrix_->get(i, column_);
+}
+
+ConstColumnView BMatrix::column(std::size_t j) const& {
+    if (j >= ncols())
+        throw std::out_of_range("column index out of range");
+
+    return {*this, j};
+}
+
 void RowsView::xor_rows(std::size_t dst, std::size_t src) {
     const auto target = read_only_.selection_.source_index(dst);
     const auto source = read_only_.selection_.source_index(src);
@@ -299,6 +313,24 @@ void BMatrix::swap_rows(std::size_t i, std::size_t j) {
         return;
 
     std::swap_ranges(lhs.words_.begin(), lhs.words_.end(), rhs.words_.begin());
+}
+
+BMatrix transpose(const BMatrix& matrix) {
+    auto    nrows = matrix.nrows();
+    auto    ncols = matrix.ncols();
+    BMatrix res(ncols, nrows);
+
+    if (nrows == 0 || ncols == 0)
+        return res;
+
+    for (std::size_t i = 0; i < nrows; ++i) {
+        auto row = matrix.row(i);
+        for (std::size_t j = 0; j < ncols; ++j) {
+            if (row.get(j))
+                res.set(j, i, true);
+        }
+    }
+    return res;
 }
 
 } // namespace bm

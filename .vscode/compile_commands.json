@@ -1,38 +1,18 @@
 [
 {
   "directory": "/home/morta/research/bmatrix",
-  "arguments": ["/usr/sbin/g++", "-c", "-m64", "-fvisibility=hidden", "-fvisibility-inlines-hidden", "-Wall", "-Wextra", "-O3", "-std=c++23", "-Iinc", "-DBENCHMARK_STATIC_DEFINE", "-I", "/home/morta/.xmake/packages/b/benchmark/v1.9.5/3342284b744d4dd2972a41ed57880659/include", "-DNDEBUG", "-o", "build/.objs/bm_rank_bench/linux/x86_64/release/benchmarks/rank.cpp.o", "benchmarks/rank.cpp"],
-  "file": "benchmarks/rank.cpp"
-},
-{
-  "directory": "/home/morta/research/bmatrix",
-  "arguments": ["/usr/sbin/g++", "-c", "-m64", "-fvisibility=hidden", "-fvisibility-inlines-hidden", "-Wall", "-Wextra", "-O3", "-std=c++23", "-Iinc", "-DNDEBUG", "-o", "build/.objs/backend_tests/linux/x86_64/release/tests/backend_tests.cpp.o", "tests/backend_tests.cpp"],
-  "file": "tests/backend_tests.cpp"
-},
-{
-  "directory": "/home/morta/research/bmatrix",
-  "arguments": ["/usr/sbin/g++", "-c", "-m64", "-fvisibility=hidden", "-fvisibility-inlines-hidden", "-Wall", "-Wextra", "-O3", "-std=c++23", "-Iinc", "-DNDEBUG", "-o", "build/.objs/rank_tests/linux/x86_64/release/tests/rank_tests.cpp.o", "tests/rank_tests.cpp"],
-  "file": "tests/rank_tests.cpp"
-},
-{
-  "directory": "/home/morta/research/bmatrix",
-  "arguments": ["/usr/sbin/g++", "-c", "-m64", "-fvisibility=hidden", "-fvisibility-inlines-hidden", "-Wall", "-Wextra", "-O3", "-std=c++23", "-Iinc", "-DNDEBUG", "-o", "build/.objs/matrix_io_tests/linux/x86_64/release/tests/matrix_io_tests.cpp.o", "tests/matrix_io_tests.cpp"],
-  "file": "tests/matrix_io_tests.cpp"
-},
-{
-  "directory": "/home/morta/research/bmatrix",
-  "arguments": ["/usr/sbin/g++", "-c", "-m64", "-fvisibility=hidden", "-fvisibility-inlines-hidden", "-Wall", "-Wextra", "-O3", "-std=c++23", "-Iinc", "-DBENCHMARK_STATIC_DEFINE", "-I", "/home/morta/.xmake/packages/b/benchmark/v1.9.5/3342284b744d4dd2972a41ed57880659/include", "-DNDEBUG", "-o", "build/.objs/bm_bench/linux/x86_64/release/benchmarks/row_ops.cpp.o", "benchmarks/row_ops.cpp"],
-  "file": "benchmarks/row_ops.cpp"
-},
-{
-  "directory": "/home/morta/research/bmatrix",
-  "arguments": ["/usr/sbin/g++", "-c", "-m64", "-fvisibility=hidden", "-fvisibility-inlines-hidden", "-Wall", "-Wextra", "-O3", "-std=c++23", "-Iinc", "-DNDEBUG", "-o", "build/.objs/scalar_tests/linux/x86_64/release/tests/scalar_tests.cpp.o", "tests/scalar_tests.cpp"],
-  "file": "tests/scalar_tests.cpp"
+  "arguments": ["/usr/sbin/g++", "-c", "-m64", "-fvisibility=hidden", "-fvisibility-inlines-hidden", "-Wall", "-Wextra", "-O3", "-std=c++23", "-Iinc", "-DNDEBUG", "-o", "build/.objs/multiply_tests/linux/x86_64/release/tests/multiply_tests.cpp.o", "tests/multiply_tests.cpp"],
+  "file": "tests/multiply_tests.cpp"
 },
 {
   "directory": "/home/morta/research/bmatrix",
   "arguments": ["/usr/sbin/g++", "-c", "-m64", "-fvisibility=hidden", "-fvisibility-inlines-hidden", "-Wall", "-Wextra", "-O3", "-std=c++23", "-Iinc", "-DNDEBUG", "-o", "build/.objs/bm/linux/x86_64/release/src/avx2.cpp.o", "src/avx2.cpp"],
   "file": "src/avx2.cpp"
+},
+{
+  "directory": "/home/morta/research/bmatrix",
+  "arguments": ["/usr/sbin/g++", "-c", "-m64", "-fvisibility=hidden", "-fvisibility-inlines-hidden", "-Wall", "-Wextra", "-O3", "-std=c++23", "-Iinc", "-DNDEBUG", "-o", "build/.objs/bm/linux/x86_64/release/src/multiply.cpp.o", "src/multiply.cpp"],
+  "file": "src/multiply.cpp"
 },
 {
   "directory": "/home/morta/research/bmatrix",
@@ -63,6 +43,41 @@
   "directory": "/home/morta/research/bmatrix",
   "arguments": ["/usr/sbin/g++", "-c", "-m64", "-fvisibility=hidden", "-fvisibility-inlines-hidden", "-Wall", "-Wextra", "-O3", "-std=c++23", "-Iinc", "-DNDEBUG", "-o", "build/.objs/bm/linux/x86_64/release/src/io.cpp.o", "src/io.cpp"],
   "file": "src/io.cpp"
+},
+{
+  "directory": "/home/morta/research/bmatrix",
+  "arguments": ["/usr/sbin/g++", "-c", "-m64", "-fvisibility=hidden", "-fvisibility-inlines-hidden", "-Wall", "-Wextra", "-O3", "-std=c++23", "-Iinc", "-DNDEBUG", "-o", "build/.objs/backend_tests/linux/x86_64/release/tests/backend_tests.cpp.o", "tests/backend_tests.cpp"],
+  "file": "tests/backend_tests.cpp"
+},
+{
+  "directory": "/home/morta/research/bmatrix",
+  "arguments": ["/usr/sbin/g++", "-c", "-m64", "-fvisibility=hidden", "-fvisibility-inlines-hidden", "-Wall", "-Wextra", "-O3", "-std=c++23", "-Iinc", "-DNDEBUG", "-o", "build/.objs/scalar_tests/linux/x86_64/release/tests/scalar_tests.cpp.o", "tests/scalar_tests.cpp"],
+  "file": "tests/scalar_tests.cpp"
+},
+{
+  "directory": "/home/morta/research/bmatrix",
+  "arguments": ["/usr/sbin/g++", "-c", "-m64", "-fvisibility=hidden", "-fvisibility-inlines-hidden", "-Wall", "-Wextra", "-O3", "-std=c++23", "-Iinc", "-DNDEBUG", "-o", "build/.objs/matrix_io_tests/linux/x86_64/release/tests/matrix_io_tests.cpp.o", "tests/matrix_io_tests.cpp"],
+  "file": "tests/matrix_io_tests.cpp"
+},
+{
+  "directory": "/home/morta/research/bmatrix",
+  "arguments": ["/usr/sbin/g++", "-c", "-m64", "-fvisibility=hidden", "-fvisibility-inlines-hidden", "-Wall", "-Wextra", "-O3", "-std=c++23", "-Iinc", "-DBENCHMARK_STATIC_DEFINE", "-I", "/home/morta/.xmake/packages/b/benchmark/v1.9.5/3342284b744d4dd2972a41ed57880659/include", "-DNDEBUG", "-o", "build/.objs/bm_bench/linux/x86_64/release/benchmarks/row_ops.cpp.o", "benchmarks/row_ops.cpp"],
+  "file": "benchmarks/row_ops.cpp"
+},
+{
+  "directory": "/home/morta/research/bmatrix",
+  "arguments": ["/usr/sbin/g++", "-c", "-m64", "-fvisibility=hidden", "-fvisibility-inlines-hidden", "-Wall", "-Wextra", "-O3", "-std=c++23", "-Iinc", "-DNDEBUG", "-o", "build/.objs/traspose_tests/linux/x86_64/release/tests/traspose_tests.cpp.o", "tests/traspose_tests.cpp"],
+  "file": "tests/traspose_tests.cpp"
+},
+{
+  "directory": "/home/morta/research/bmatrix",
+  "arguments": ["/usr/sbin/g++", "-c", "-m64", "-fvisibility=hidden", "-fvisibility-inlines-hidden", "-Wall", "-Wextra", "-O3", "-std=c++23", "-Iinc", "-DNDEBUG", "-o", "build/.objs/rank_tests/linux/x86_64/release/tests/rank_tests.cpp.o", "tests/rank_tests.cpp"],
+  "file": "tests/rank_tests.cpp"
+},
+{
+  "directory": "/home/morta/research/bmatrix",
+  "arguments": ["/usr/sbin/g++", "-c", "-m64", "-fvisibility=hidden", "-fvisibility-inlines-hidden", "-Wall", "-Wextra", "-O3", "-std=c++23", "-Iinc", "-DBENCHMARK_STATIC_DEFINE", "-I", "/home/morta/.xmake/packages/b/benchmark/v1.9.5/3342284b744d4dd2972a41ed57880659/include", "-DNDEBUG", "-o", "build/.objs/bm_rank_bench/linux/x86_64/release/benchmarks/rank.cpp.o", "benchmarks/rank.cpp"],
+  "file": "benchmarks/rank.cpp"
 },
 {
   "directory": "/home/morta/research/bmatrix",

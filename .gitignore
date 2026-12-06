@@ -5,6 +5,9 @@ build/
 # MacOS Cache
 .DS_Store
 
+# Vscode
+.vscode/.cache/*
+
 # my
 -*
 reports/*
