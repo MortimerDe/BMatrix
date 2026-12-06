@@ -23,7 +23,7 @@ xmake build bm
 xmake test
 ```
 
-Use `-m debug` for a debug build. Public headers are in `inc/bm/`.
+Use `-m debug` for a debug build. Public headers are in `include/bm/`.
 To link from another target in the same project, use `add_deps("bm")`.
 
 ## Matrices and views

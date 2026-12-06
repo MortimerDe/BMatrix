@@ -28,7 +28,8 @@ end
 target("bm")
     set_kind("static")
     add_files("src/*.cpp")
-    add_includedirs("inc", {public=true})
+    add_includedirs("include", {public = true})
+    add_headerfiles("include/(bm/*.hpp)")
 
 for _, file in ipairs(os.files("tests/*_tests.cpp")) do
     target(path.basename(file))
