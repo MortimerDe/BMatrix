@@ -12,6 +12,11 @@ class RowBasis {
 public:
     explicit RowBasis(std::size_t ncols);
 
+    // Builds a basis for the nullspace (kernel) of the matrix.
+    // Each row of the result is a solution to Ax=0.
+    // All other solutions can be obtained as XOR-combinations of these rows.
+    BMatrix nullspace_basis() const;
+
     RowBasis(const RowBasis&) = default;
     RowBasis(RowBasis&& other) noexcept;
     RowBasis& operator=(RowBasis other) noexcept;
