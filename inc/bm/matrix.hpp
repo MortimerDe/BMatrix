@@ -1,5 +1,6 @@
 #pragma once
 
+#include "bm/multiply.hpp"
 #include <cstddef>
 #include <cstdint>
 #include <optional>
@@ -12,6 +13,7 @@ class BMatrix;
 class RowView;
 class ConstRowsView;
 class RowsView;
+class BRow;
 
 // borrows one row. keep its storage valid
 class ConstRowView {
@@ -27,6 +29,7 @@ private:
     friend class RowView;
     friend class RowBasis;
     friend BMatrix multiply(const BMatrix& lhs, const BMatrix& rhs);
+    friend BRow    combine_rows(const BMatrix& matrix, ConstRowView mask);
 
     ConstRowView(std::span<const std::uint64_t> words,
                  std::size_t                    nbits) noexcept
